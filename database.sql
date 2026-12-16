@@ -8,7 +8,8 @@ CREATE TABLE tasks (
     title TEXT NOT NULL,
     description TEXT,
     completed BOOLEAN DEFAULT FALSE,
-    category_id BIGINT REFERENCES categories(id) ON DELETE SET NULL
+    category_id BIGINT REFERENCES categories(id) ON DELETE SET NULL,
+    color TEXT DEFAULT '#ffffff'
 );
 
 INSERT INTO categories (name) VALUES ('University'), ('Work'), ('Personal');

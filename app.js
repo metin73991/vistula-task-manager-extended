@@ -96,6 +96,9 @@ async function loadTasks() {
     tasks.forEach(task => {
         const li = document.createElement("li");
         li.className = `task-item ${task.completed ? "completed" : ""}`;
+        const taskColor = task.color || "#ffffff";
+        li.style.backgroundColor = taskColor;
+
         const categoryName = task.categories ? task.categories.name : "Uncategorized";
 
         li.innerHTML = `
@@ -108,7 +111,7 @@ async function loadTasks() {
                 <button class="success" onclick="toggleTask(${task.id}, ${task.completed})">
                     ${task.completed ? "Undo" : "Complete"}
                 </button>
-                <button class="secondary" onclick="startEdit(${task.id}, '${escapeQuotes(task.title)}', '${escapeQuotes(task.description || "")}', ${task.category_id})">
+                <button class="secondary" onclick="startEdit(${task.id}, '${escapeQuotes(task.title)}', '${escapeQuotes(task.description || "")}', ${task.category_id}, '${taskColor}')">
                     Edit
                 </button>
                 <button class="danger" onclick="deleteTask(${task.id})">Delete</button>
@@ -128,8 +131,9 @@ document.getElementById("task-form").addEventListener("submit", async (e) => {
     const title = document.getElementById("task-title").value.trim();
     const description = document.getElementById("task-description").value.trim();
     const category_id = Number(document.getElementById("task-category").value);
+    const color = document.getElementById("task-color").value;
 
-    const payload = { title, description, category_id };
+    const payload = { title, description, category_id, color };
 
     if (id) {
         await fetch(`${API_BASE}/tasks?id=eq.${id}`, {
@@ -166,11 +170,12 @@ async function deleteTask(id) {
     await loadTasks();
 }
 
-function startEdit(id, title, description, categoryId) {
+function startEdit(id, title, description, categoryId, color) {
     document.getElementById("task-id").value = id;
     document.getElementById("task-title").value = title;
     document.getElementById("task-description").value = description;
     document.getElementById("task-category").value = categoryId || "";
+    document.getElementById("task-color").value = color || "#ffffff";
     document.getElementById("form-title").textContent = "Edit Task";
     document.getElementById("save-task-btn").textContent = "Update Task";
     document.getElementById("cancel-edit-btn").classList.remove("hidden");
@@ -179,6 +184,7 @@ function startEdit(id, title, description, categoryId) {
 function resetForm() {
     document.getElementById("task-form").reset();
     document.getElementById("task-id").value = "";
+    document.getElementById("task-color").value = "#ffffff";
     document.getElementById("form-title").textContent = "Create New Task";
     document.getElementById("save-task-btn").textContent = "Add Task";
     document.getElementById("cancel-edit-btn").classList.add("hidden");
